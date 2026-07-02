@@ -11,8 +11,8 @@ import (
 // system tz database.
 var testLoc = time.FixedZone("Asia/Tashkent", 5*60*60)
 
-func i64p(v int64) *int64    { return &v }
-func strp(v string) *string  { return &v }
+func i64p(v int64) *int64   { return &v }
+func strp(v string) *string { return &v }
 
 func assertMetrics(t *testing.T, label string, got discharge.SummaryMetrics, wantVol, wantAvg, wantLoss float64) {
 	t.Helper()
