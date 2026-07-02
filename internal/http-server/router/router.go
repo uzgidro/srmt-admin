@@ -35,6 +35,7 @@ import (
 	dischargeGet "srmt-admin/internal/http-server/handlers/discharge/get"
 	dischargeGetCurrent "srmt-admin/internal/http-server/handlers/discharge/get-current"
 	dischargeGetFlat "srmt-admin/internal/http-server/handlers/discharge/get-flat"
+	dischargeSummary "srmt-admin/internal/http-server/handlers/discharge/summary"
 	docstatuses "srmt-admin/internal/http-server/handlers/document-statuses"
 	filtrationLocations "srmt-admin/internal/http-server/handlers/filtration/locations"
 	filtrationMeasurements "srmt-admin/internal/http-server/handlers/filtration/measurements"
@@ -483,6 +484,7 @@ func SetupRoutes(router *chi.Mux, deps *AppDependencies) {
 				dischargeExcelGen.New(deps.TemplateOverrideDir),
 				loc,
 			))
+			r.Get("/discharges/summary", dischargeSummary.New(deps.Log, deps.PgRepo, loc))
 
 			r.Get("/incidents", incidentsHandler.Get(deps.Log, deps.PgRepo, deps.MinioRepo, loc))
 			r.Post("/incidents", incidentsHandler.Add(deps.Log, deps.PgRepo))
