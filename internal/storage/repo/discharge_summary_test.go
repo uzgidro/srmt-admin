@@ -90,6 +90,23 @@ func TestDischargeSummaryQuery_DoesNotUseVolumeView(t *testing.T) {
 	}
 }
 
+// OVERLAPS is a reserved SQL operator ((a,b) OVERLAPS (c,d)), so a bare CTE
+// named `overlaps` is a syntax error (42601) at execution — which structural
+// substring tests can't catch on their own. The CTE must be `bucket_overlaps`.
+// This regression pin caught the original 500 on the live DB.
+func TestDischargeSummaryQuery_CTENotNamedOverlaps(t *testing.T) {
+	q := dischargeSummaryQuery()
+
+	// Whitespace before the CTE name distinguishes a bare `overlaps` from
+	// `bucket_overlaps` (which legitimately ends in "overlaps").
+	if strings.Contains(q, " overlaps AS (") || strings.Contains(q, "\noverlaps AS (") {
+		t.Errorf("CTE named `overlaps AS (` — OVERLAPS is reserved, use bucket_overlaps:\n%s", q)
+	}
+	if !strings.Contains(q, "bucket_overlaps AS (") {
+		t.Errorf("query missing `bucket_overlaps AS (` — the overlap CTE:\n%s", q)
+	}
+}
+
 // Granularity is whitelisted in Go BEFORE any db access: an unknown value
 // returns an error without touching r.db. The &Repo{} here has a nil db —
 // if the method reaches the db first, this test panics instead of failing.

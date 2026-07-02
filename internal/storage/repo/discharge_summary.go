@@ -147,7 +147,10 @@ stations AS (
                      AND COALESCE(d.end_time, NOW()) > p.period_start)
       AND o.id NOT IN (SELECT organization_id FROM ges_config)
 ),
-overlaps AS (
+-- Имя CTE bucket_overlaps, а не overlaps: OVERLAPS — зарезервированный
+-- SQL-оператор (a,b) OVERLAPS (c,d), голое overlaps как имя CTE даёт
+-- syntax error 42601.
+bucket_overlaps AS (
     -- GREATEST(0, ...): у future-dated ongoing сброса (start_time > NOW(),
     -- end_time NULL — возможно через backdate-ручку) месячный/годовой бакет,
     -- покрывающий и NOW() и start_time, проходит join-условие, но
@@ -175,7 +178,7 @@ SELECT s.cascade_id, s.cascade_name, s.hpp_id, s.hpp_name,
                          ELSE 0 END), 0) AS generation_loss_mwh
 FROM stations s
 CROSS JOIN buckets b
-LEFT JOIN overlaps o ON o.organization_id = s.hpp_id
+LEFT JOIN bucket_overlaps o ON o.organization_id = s.hpp_id
                     AND o.bucket_label = b.bucket_label
 GROUP BY s.cascade_id, s.cascade_name, s.cascade_sort,
          s.hpp_id, s.hpp_name, s.hpp_sort,
