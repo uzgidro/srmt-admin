@@ -7,7 +7,7 @@ type AddShutdownRequest struct {
 	StartTime           time.Time
 	EndTime             *time.Time
 	Reason              *string
-	GenerationLossMwh   *float64
+	GenerationLossKwh   *float64
 	ReportedByContactID *int64
 	CreatedByUserID     int64
 
@@ -21,7 +21,7 @@ type EditShutdownRequest struct {
 	StartTime           *time.Time
 	EndTime             *time.Time
 	Reason              *string
-	GenerationLossMwh   *float64
+	GenerationLossKwh   *float64
 	ReportedByContactID *int64
 
 	IdleDischargeVolumeThousandM3 *float64

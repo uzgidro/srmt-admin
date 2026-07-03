@@ -44,7 +44,7 @@ func TestAddShutdown(t *testing.T) {
 				StartTime:         time.Now(),
 				EndTime:           timePtr(time.Now().Add(2 * time.Hour)),
 				Reason:            stringPtr("Maintenance"),
-				GenerationLossMwh: float64Ptr(10.5),
+				GenerationLossKwh: float64Ptr(10.5),
 				CreatedByUserID:   1,
 			},
 			wantErr: false,

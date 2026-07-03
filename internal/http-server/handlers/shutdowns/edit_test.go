@@ -343,7 +343,7 @@ func TestEdit_IdleDischargeScenarios(t *testing.T) {
 				StartTime:           timePtr(time.Now()),
 				EndTime:             timePtr(time.Now().Add(4 * time.Hour)),
 				Reason:              stringPtr("Comprehensive update"),
-				GenerationLossMwh:   float64Ptr(25.5),
+				GenerationLossKwh:   float64Ptr(25.5),
 				IdleDischargeVolume: float64Ptr(20.0),
 			},
 			mockError:   nil,

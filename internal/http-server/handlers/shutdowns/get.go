@@ -133,7 +133,7 @@ func Get(log *slog.Logger, getter shutdownGetter, minioRepo helpers.MinioURLGene
 				EndedAt:                       s.EndedAt,
 				Reason:                        s.Reason,
 				CreatedByUser:                 s.CreatedByUser,
-				GenerationLossMwh:             s.GenerationLossMwh,
+				GenerationLossKwh:             s.GenerationLossKwh,
 				CreatedAt:                     s.CreatedAt,
 				Viewed:                        s.Viewed,
 				IdleDischargeVolumeThousandM3: s.IdleDischargeVolumeThousandM3,

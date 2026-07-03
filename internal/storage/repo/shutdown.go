@@ -129,8 +129,8 @@ func (r *Repo) AddShutdown(ctx context.Context, req dto.AddShutdownRequest, loc 
 
 	const query = `
 		INSERT INTO shutdowns (
-			organization_id, start_time, end_time, reason, 
-			generation_loss_mwh, reported_by_contact_id, 
+			organization_id, start_time, end_time, reason,
+			generation_loss_kwh, reported_by_contact_id,
 			idle_discharge_id, created_by_user_id
 		)
 		VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
@@ -139,7 +139,7 @@ func (r *Repo) AddShutdown(ctx context.Context, req dto.AddShutdownRequest, loc 
 	var id int64
 	err = tx.QueryRowContext(ctx, query,
 		req.OrganizationID, req.StartTime, req.EndTime, req.Reason,
-		req.GenerationLossMwh, req.ReportedByContactID,
+		req.GenerationLossKwh, req.ReportedByContactID,
 		idleDischargeID, // (Подставляем ID)
 		req.CreatedByUserID,
 	).Scan(&id)
@@ -407,9 +407,9 @@ func (r *Repo) EditShutdown(ctx context.Context, id int64, req dto.EditShutdownR
 		args = append(args, *req.Reason)
 		argID++
 	}
-	// generation_loss_mwh is always updated: nil = NULL, value = value
-	updates = append(updates, fmt.Sprintf("generation_loss_mwh = $%d", argID))
-	args = append(args, req.GenerationLossMwh) // nil → NULL
+	// generation_loss_kwh is always updated: nil = NULL, value = value
+	updates = append(updates, fmt.Sprintf("generation_loss_kwh = $%d", argID))
+	args = append(args, req.GenerationLossKwh) // nil → NULL
 	argID++
 	if req.ReportedByContactID != nil {
 		updates = append(updates, fmt.Sprintf("reported_by_contact_id = $%d", argID))
@@ -537,7 +537,7 @@ func scanShutdownRow(scanner interface {
 		m.Reason = &reason.String
 	}
 	if genLoss.Valid {
-		m.GenerationLossMwh = &genLoss.Float64
+		m.GenerationLossKwh = &genLoss.Float64
 	}
 	if dVolumeThM3.Valid {
 		m.IdleDischargeVolumeThousandM3 = &dVolumeThM3.Float64
@@ -557,7 +557,7 @@ func scanShutdownRow(scanner interface {
 const (
 	selectShutdownFields = `
 		SELECT
-			s.id, s.start_time, s.end_time, s.reason, s.generation_loss_mwh, s.created_at,
+			s.id, s.start_time, s.end_time, s.reason, s.generation_loss_kwh, s.created_at,
 			s.organization_id,
 			COALESCE(o.name, '') as org_name,
 			COALESCE(uc.fio, '') as created_by_fio,

@@ -2,7 +2,7 @@
 
 Сводный отчёт по холостым сбросам за произвольный период: объём
 потерянной воды (млн м³), средняя интенсивность потерь (м³/с) и
-потерянная выработка (МВт·ч). Период режется на бакеты по гранулярности
+потерянная выработка (кВт·ч). Период режется на бакеты по гранулярности
 (`day` / `month` / `year`), данные отдаются по каждой ГЭС, покаскадно
 (сумма своих ГЭС) и общим итогом по системе.
 
@@ -40,7 +40,7 @@ interface DischargeSummaryResponse {
 interface SummaryMetrics {
   volume_mln_m3: number;        // объём холостых сбросов, млн м³
   avg_flow_rate_m3_s: number;   // средняя интенсивность, м³/с (см. семантику)
-  generation_loss_mwh: number;  // потерянная выработка, МВт·ч
+  generation_loss_kwh: number;  // потерянная выработка, кВт·ч
 }
 
 // Один бакет. Формат period зависит от granularity:
@@ -94,28 +94,28 @@ GET /discharges/summary?from=2026-01-01&to=2026-02-28&granularity=month
       "id": 3,
       "name": "Каскад Чирчикских ГЭС",
       "buckets": [
-        { "period": "2026-01", "volume_mln_m3": 12.442, "avg_flow_rate_m3_s": 4.645, "generation_loss_mwh": 861.4 },
-        { "period": "2026-02", "volume_mln_m3": 4.032,  "avg_flow_rate_m3_s": 1.667, "generation_loss_mwh": 279.2 }
+        { "period": "2026-01", "volume_mln_m3": 12.442, "avg_flow_rate_m3_s": 4.645, "generation_loss_kwh": 861.4 },
+        { "period": "2026-02", "volume_mln_m3": 4.032,  "avg_flow_rate_m3_s": 1.667, "generation_loss_kwh": 279.2 }
       ],
-      "total": { "volume_mln_m3": 16.474, "avg_flow_rate_m3_s": 3.204, "generation_loss_mwh": 1140.6 },
+      "total": { "volume_mln_m3": 16.474, "avg_flow_rate_m3_s": 3.204, "generation_loss_kwh": 1140.6 },
       "hpps": [
         {
           "id": 16,
           "name": "Чарвакская ГЭС",
           "buckets": [
-            { "period": "2026-01", "volume_mln_m3": 8.64,  "avg_flow_rate_m3_s": 3.226, "generation_loss_mwh": 598.1 },
-            { "period": "2026-02", "volume_mln_m3": 4.032, "avg_flow_rate_m3_s": 1.667, "generation_loss_mwh": 279.2 }
+            { "period": "2026-01", "volume_mln_m3": 8.64,  "avg_flow_rate_m3_s": 3.226, "generation_loss_kwh": 598.1 },
+            { "period": "2026-02", "volume_mln_m3": 4.032, "avg_flow_rate_m3_s": 1.667, "generation_loss_kwh": 279.2 }
           ],
-          "total": { "volume_mln_m3": 12.672, "avg_flow_rate_m3_s": 2.464, "generation_loss_mwh": 877.3 }
+          "total": { "volume_mln_m3": 12.672, "avg_flow_rate_m3_s": 2.464, "generation_loss_kwh": 877.3 }
         },
         {
           "id": 17,
           "name": "Ходжикентская ГЭС",
           "buckets": [
-            { "period": "2026-01", "volume_mln_m3": 3.802, "avg_flow_rate_m3_s": 1.42, "generation_loss_mwh": 263.3 },
-            { "period": "2026-02", "volume_mln_m3": 0,     "avg_flow_rate_m3_s": 0,    "generation_loss_mwh": 0 }
+            { "period": "2026-01", "volume_mln_m3": 3.802, "avg_flow_rate_m3_s": 1.42, "generation_loss_kwh": 263.3 },
+            { "period": "2026-02", "volume_mln_m3": 0,     "avg_flow_rate_m3_s": 0,    "generation_loss_kwh": 0 }
           ],
-          "total": { "volume_mln_m3": 3.802, "avg_flow_rate_m3_s": 0.739, "generation_loss_mwh": 263.3 }
+          "total": { "volume_mln_m3": 3.802, "avg_flow_rate_m3_s": 0.739, "generation_loss_kwh": 263.3 }
         }
       ]
     },
@@ -123,29 +123,29 @@ GET /discharges/summary?from=2026-01-01&to=2026-02-28&granularity=month
       "id": 0,
       "name": "",
       "buckets": [
-        { "period": "2026-01", "volume_mln_m3": 0.518, "avg_flow_rate_m3_s": 0.193, "generation_loss_mwh": 36 },
-        { "period": "2026-02", "volume_mln_m3": 0,     "avg_flow_rate_m3_s": 0,     "generation_loss_mwh": 0 }
+        { "period": "2026-01", "volume_mln_m3": 0.518, "avg_flow_rate_m3_s": 0.193, "generation_loss_kwh": 36 },
+        { "period": "2026-02", "volume_mln_m3": 0,     "avg_flow_rate_m3_s": 0,     "generation_loss_kwh": 0 }
       ],
-      "total": { "volume_mln_m3": 0.518, "avg_flow_rate_m3_s": 0.101, "generation_loss_mwh": 36 },
+      "total": { "volume_mln_m3": 0.518, "avg_flow_rate_m3_s": 0.101, "generation_loss_kwh": 36 },
       "hpps": [
         {
           "id": 42,
           "name": "Отдельная ГЭС",
           "buckets": [
-            { "period": "2026-01", "volume_mln_m3": 0.518, "avg_flow_rate_m3_s": 0.193, "generation_loss_mwh": 36 },
-            { "period": "2026-02", "volume_mln_m3": 0,     "avg_flow_rate_m3_s": 0,     "generation_loss_mwh": 0 }
+            { "period": "2026-01", "volume_mln_m3": 0.518, "avg_flow_rate_m3_s": 0.193, "generation_loss_kwh": 36 },
+            { "period": "2026-02", "volume_mln_m3": 0,     "avg_flow_rate_m3_s": 0,     "generation_loss_kwh": 0 }
           ],
-          "total": { "volume_mln_m3": 0.518, "avg_flow_rate_m3_s": 0.101, "generation_loss_mwh": 36 }
+          "total": { "volume_mln_m3": 0.518, "avg_flow_rate_m3_s": 0.101, "generation_loss_kwh": 36 }
         }
       ]
     }
   ],
   "grand_total": {
     "buckets": [
-      { "period": "2026-01", "volume_mln_m3": 12.96,  "avg_flow_rate_m3_s": 4.839, "generation_loss_mwh": 897.4 },
-      { "period": "2026-02", "volume_mln_m3": 4.032,  "avg_flow_rate_m3_s": 1.667, "generation_loss_mwh": 279.2 }
+      { "period": "2026-01", "volume_mln_m3": 12.96,  "avg_flow_rate_m3_s": 4.839, "generation_loss_kwh": 897.4 },
+      { "period": "2026-02", "volume_mln_m3": 4.032,  "avg_flow_rate_m3_s": 1.667, "generation_loss_kwh": 279.2 }
     ],
-    "total": { "volume_mln_m3": 16.992, "avg_flow_rate_m3_s": 3.305, "generation_loss_mwh": 1176.6 }
+    "total": { "volume_mln_m3": 16.992, "avg_flow_rate_m3_s": 3.305, "generation_loss_kwh": 1176.6 }
   }
 }
 ```
@@ -202,7 +202,7 @@ discharge-отчёты (`GET /discharges?start_date=...`, Excel-экспорт).
 Сброс, пересекающий границу бакета (или границу периода), делится
 пропорционально времени: в бакет попадает
 `overlap_seconds × flow_rate / 1e6` млн м³. Потерянная выработка
-(`generation_loss_mwh` связанного останова) режется **той же долей**
+(`generation_loss_kwh` связанного останова) режется **той же долей**
 `overlap / полная длительность сброса`. Часть сброса вне
 запрошенного периода не учитывается вовсе.
 
