@@ -22,8 +22,8 @@ func assertMetrics(t *testing.T, label string, got discharge.SummaryMetrics, wan
 	if got.AvgFlowRateM3S != wantAvg {
 		t.Errorf("%s: AvgFlowRateM3S = %v, want %v", label, got.AvgFlowRateM3S, wantAvg)
 	}
-	if got.GenerationLossMWh != wantLoss {
-		t.Errorf("%s: GenerationLossMWh = %v, want %v", label, got.GenerationLossMWh, wantLoss)
+	if got.GenerationLossKwh != wantLoss {
+		t.Errorf("%s: GenerationLossKwh = %v, want %v", label, got.GenerationLossKwh, wantLoss)
 	}
 }
 
@@ -51,12 +51,12 @@ func TestBuildSummary_CascadeAndGrandTotals(t *testing.T) {
 	b2 := time.Date(2026, 1, 16, 0, 0, 0, 0, time.UTC)
 
 	rows := []discharge.SummaryRow{
-		{CascadeID: i64p(1), CascadeName: strp("Чирчик"), HPPID: 10, HPPName: "ГЭС-1", BucketStart: b1, BucketSeconds: 86400, VolumeMlnM3: 0.864, GenerationLossMWh: 10.5},
-		{CascadeID: i64p(1), CascadeName: strp("Чирчик"), HPPID: 10, HPPName: "ГЭС-1", BucketStart: b2, BucketSeconds: 86400, VolumeMlnM3: 0.432, GenerationLossMWh: 5.25},
-		{CascadeID: i64p(1), CascadeName: strp("Чирчик"), HPPID: 11, HPPName: "ГЭС-2", BucketStart: b1, BucketSeconds: 86400, VolumeMlnM3: 1.728, GenerationLossMWh: 20},
-		{CascadeID: i64p(1), CascadeName: strp("Чирчик"), HPPID: 11, HPPName: "ГЭС-2", BucketStart: b2, BucketSeconds: 86400, VolumeMlnM3: 0, GenerationLossMWh: 0},
-		{CascadeID: i64p(2), CascadeName: strp("Нижне-Чирчик"), HPPID: 20, HPPName: "ГЭС-3", BucketStart: b1, BucketSeconds: 86400, VolumeMlnM3: 0.0864, GenerationLossMWh: 1},
-		{CascadeID: i64p(2), CascadeName: strp("Нижне-Чирчик"), HPPID: 20, HPPName: "ГЭС-3", BucketStart: b2, BucketSeconds: 86400, VolumeMlnM3: 0, GenerationLossMWh: 0},
+		{CascadeID: i64p(1), CascadeName: strp("Чирчик"), HPPID: 10, HPPName: "ГЭС-1", BucketStart: b1, BucketSeconds: 86400, VolumeMlnM3: 0.864, GenerationLossKwh: 10.5},
+		{CascadeID: i64p(1), CascadeName: strp("Чирчик"), HPPID: 10, HPPName: "ГЭС-1", BucketStart: b2, BucketSeconds: 86400, VolumeMlnM3: 0.432, GenerationLossKwh: 5.25},
+		{CascadeID: i64p(1), CascadeName: strp("Чирчик"), HPPID: 11, HPPName: "ГЭС-2", BucketStart: b1, BucketSeconds: 86400, VolumeMlnM3: 1.728, GenerationLossKwh: 20},
+		{CascadeID: i64p(1), CascadeName: strp("Чирчик"), HPPID: 11, HPPName: "ГЭС-2", BucketStart: b2, BucketSeconds: 86400, VolumeMlnM3: 0, GenerationLossKwh: 0},
+		{CascadeID: i64p(2), CascadeName: strp("Нижне-Чирчик"), HPPID: 20, HPPName: "ГЭС-3", BucketStart: b1, BucketSeconds: 86400, VolumeMlnM3: 0.0864, GenerationLossKwh: 1},
+		{CascadeID: i64p(2), CascadeName: strp("Нижне-Чирчик"), HPPID: 20, HPPName: "ГЭС-3", BucketStart: b2, BucketSeconds: 86400, VolumeMlnM3: 0, GenerationLossKwh: 0},
 	}
 
 	s := buildSummary(rows, "2026-01-15", "2026-01-16", "day", testLoc, fromT, toExclusive)
@@ -125,8 +125,8 @@ func TestBuildSummary_TotalAvgIsDurationWeighted(t *testing.T) {
 
 	rows := []discharge.SummaryRow{
 		// 1 day of January covered → bucket label is still the whole month.
-		{CascadeID: i64p(1), CascadeName: strp("Чирчик"), HPPID: 10, HPPName: "ГЭС-1", BucketStart: bJan, BucketSeconds: 86400, VolumeMlnM3: 0.864, GenerationLossMWh: 1.2345678},
-		{CascadeID: i64p(1), CascadeName: strp("Чирчик"), HPPID: 10, HPPName: "ГЭС-1", BucketStart: bFeb, BucketSeconds: 2419200, VolumeMlnM3: 2.4192, GenerationLossMWh: 2},
+		{CascadeID: i64p(1), CascadeName: strp("Чирчик"), HPPID: 10, HPPName: "ГЭС-1", BucketStart: bJan, BucketSeconds: 86400, VolumeMlnM3: 0.864, GenerationLossKwh: 1.2345678},
+		{CascadeID: i64p(1), CascadeName: strp("Чирчик"), HPPID: 10, HPPName: "ГЭС-1", BucketStart: bFeb, BucketSeconds: 2419200, VolumeMlnM3: 2.4192, GenerationLossKwh: 2},
 	}
 
 	s := buildSummary(rows, "2026-01-31", "2026-02-28", "month", testLoc, fromT, toExclusive)
@@ -148,7 +148,7 @@ func TestBuildSummary_NilCascadeBecomesPseudoCascade(t *testing.T) {
 	b1 := time.Date(2026, 1, 15, 0, 0, 0, 0, time.UTC)
 
 	rows := []discharge.SummaryRow{
-		{CascadeID: nil, CascadeName: nil, HPPID: 42, HPPName: "Одиночная ГЭС", BucketStart: b1, BucketSeconds: 86400, VolumeMlnM3: 0.864, GenerationLossMWh: 3},
+		{CascadeID: nil, CascadeName: nil, HPPID: 42, HPPName: "Одиночная ГЭС", BucketStart: b1, BucketSeconds: 86400, VolumeMlnM3: 0.864, GenerationLossKwh: 3},
 	}
 
 	s := buildSummary(rows, "2026-01-15", "2026-01-15", "day", testLoc, fromT, toExclusive)
@@ -213,8 +213,8 @@ func TestBuildSummary_RoundingFromRawSums(t *testing.T) {
 	b2 := time.Date(2026, 1, 16, 0, 0, 0, 0, time.UTC)
 
 	rows := []discharge.SummaryRow{
-		{CascadeID: i64p(1), CascadeName: strp("К"), HPPID: 10, HPPName: "Г", BucketStart: b1, BucketSeconds: 86400, VolumeMlnM3: 0.0004, GenerationLossMWh: 0.0004},
-		{CascadeID: i64p(1), CascadeName: strp("К"), HPPID: 10, HPPName: "Г", BucketStart: b2, BucketSeconds: 86400, VolumeMlnM3: 0.0004, GenerationLossMWh: 0.0004},
+		{CascadeID: i64p(1), CascadeName: strp("К"), HPPID: 10, HPPName: "Г", BucketStart: b1, BucketSeconds: 86400, VolumeMlnM3: 0.0004, GenerationLossKwh: 0.0004},
+		{CascadeID: i64p(1), CascadeName: strp("К"), HPPID: 10, HPPName: "Г", BucketStart: b2, BucketSeconds: 86400, VolumeMlnM3: 0.0004, GenerationLossKwh: 0.0004},
 	}
 
 	s := buildSummary(rows, "2026-01-15", "2026-01-16", "day", testLoc, fromT, toExclusive)

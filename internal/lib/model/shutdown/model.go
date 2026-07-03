@@ -15,7 +15,7 @@ type ResponseModel struct {
 	EndedAt           *time.Time      `json:"ended_at,omitempty"`
 	Reason            *string         `json:"reason,omitempty"`
 	CreatedByUser     *user.ShortInfo `json:"created_by"`
-	GenerationLossMwh *float64        `json:"generation_loss,omitempty"`
+	GenerationLossKwh *float64        `json:"generation_loss_kwh,omitempty"`
 	CreatedAt         time.Time       `json:"created_at"`
 	Viewed            bool            `json:"viewed"`
 
@@ -32,7 +32,7 @@ type ResponseWithURLs struct {
 	EndedAt           *time.Time      `json:"ended_at,omitempty"`
 	Reason            *string         `json:"reason,omitempty"`
 	CreatedByUser     *user.ShortInfo `json:"created_by"`
-	GenerationLossMwh *float64        `json:"generation_loss,omitempty"`
+	GenerationLossKwh *float64        `json:"generation_loss_kwh,omitempty"`
 	CreatedAt         time.Time       `json:"created_at"`
 	Viewed            bool            `json:"viewed"`
 

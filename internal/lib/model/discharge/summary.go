@@ -15,7 +15,7 @@ type SummaryRow struct {
 	BucketStart       time.Time // календарный старт бакета в local-времени; форматировать без .In(loc)
 	BucketSeconds     float64   // длительность бакета, обрезанная границами периода
 	VolumeMlnM3       float64
-	GenerationLossMWh float64
+	GenerationLossKwh float64
 }
 
 // SummaryMetrics is the metric triple repeated on every aggregation level.
@@ -27,7 +27,7 @@ type SummaryRow struct {
 type SummaryMetrics struct {
 	VolumeMlnM3       float64 `json:"volume_mln_m3"`
 	AvgFlowRateM3S    float64 `json:"avg_flow_rate_m3_s"`
-	GenerationLossMWh float64 `json:"generation_loss_mwh"`
+	GenerationLossKwh float64 `json:"generation_loss_kwh"`
 }
 
 // SummaryBucket is one granularity bucket on any aggregation level.

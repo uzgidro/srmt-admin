@@ -91,7 +91,7 @@ func TestAdd(t *testing.T) {
 				StartTime:         now,
 				EndTime:           &later,
 				Reason:            stringPtr("Maintenance"),
-				GenerationLossMwh: float64Ptr(10.5),
+				GenerationLossKwh: float64Ptr(10.5),
 			},
 			userID:         1,
 			mockResponse:   1,

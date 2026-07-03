@@ -529,9 +529,9 @@ func (g *Generator) processShutdowns(
 			_ = f.SetRowHeight(sheet, currentRow, calcRowHeight(*s.Reason, 45))
 		}
 
-		// N: GenerationLossMwh (convert from kWh to thousand kWh)
-		if s.GenerationLossMwh != nil {
-			valueInThousands := *s.GenerationLossMwh / 1000
+		// N: GenerationLossKwh (convert from kWh to thousand kWh)
+		if s.GenerationLossKwh != nil {
+			valueInThousands := *s.GenerationLossKwh / 1000
 			set(fmt.Sprintf("N%d", currentRow), valueInThousands)
 			totalGenerationLoss += valueInThousands
 		}

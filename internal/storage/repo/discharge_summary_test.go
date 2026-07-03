@@ -53,7 +53,7 @@ func TestDischargeSummaryQuery_ClampsNegativeOverlap(t *testing.T) {
 	}
 }
 
-// Generation loss comes only from shutdowns.generation_loss_mwh linked 1:1
+// Generation loss comes only from shutdowns.generation_loss_kwh linked 1:1
 // via the UNIQUE idle_discharge_id column. LEFT JOIN: a discharge without a
 // linked shutdown still contributes its volume.
 func TestDischargeSummaryQuery_JoinsShutdownLoss(t *testing.T) {

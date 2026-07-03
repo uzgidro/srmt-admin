@@ -130,7 +130,7 @@ func TestSummaryHandler_RepoError(t *testing.T) {
 func TestSummaryHandler_HappyPath(t *testing.T) {
 	b1 := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
 	m := &mockGetter{rows: []discharge.SummaryRow{
-		{CascadeID: i64p(1), CascadeName: strp("Чирчик"), HPPID: 10, HPPName: "ГЭС-1", BucketStart: b1, BucketSeconds: 2678400, VolumeMlnM3: 2.6784, GenerationLossMWh: 12.5},
+		{CascadeID: i64p(1), CascadeName: strp("Чирчик"), HPPID: 10, HPPName: "ГЭС-1", BucketStart: b1, BucketSeconds: 2678400, VolumeMlnM3: 2.6784, GenerationLossKwh: 12.5},
 	}}
 	rr := doRequest(t, m, "?from=2026-01-01&to=2026-01-31&granularity=month")
 
@@ -162,7 +162,7 @@ func TestSummaryHandler_HappyPath(t *testing.T) {
 	if h.Buckets[0].AvgFlowRateM3S != 1.0 {
 		t.Errorf("bucket avg = %v, want 1.0", h.Buckets[0].AvgFlowRateM3S)
 	}
-	if s.GrandTotal.Total.VolumeMlnM3 != 2.678 || s.GrandTotal.Total.GenerationLossMWh != 12.5 {
+	if s.GrandTotal.Total.VolumeMlnM3 != 2.678 || s.GrandTotal.Total.GenerationLossKwh != 12.5 {
 		t.Errorf("grand total = %+v, want volume 2.678, loss 12.5", s.GrandTotal.Total)
 	}
 }

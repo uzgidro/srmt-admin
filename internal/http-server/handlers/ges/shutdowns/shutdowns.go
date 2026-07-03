@@ -37,7 +37,7 @@ type ResponseWithURLs struct {
 	EndedAt                       *time.Time         `json:"ended_at,omitempty"`
 	Reason                        *string            `json:"reason,omitempty"`
 	CreatedByUser                 interface{}        `json:"created_by"`
-	GenerationLossMwh             *float64           `json:"generation_loss,omitempty"`
+	GenerationLossKwh             *float64           `json:"generation_loss_kwh,omitempty"`
 	CreatedAt                     time.Time          `json:"created_at"`
 	IdleDischargeVolumeThousandM3 *float64           `json:"idle_discharge_volume,omitempty"`
 	Files                         []dto.FileResponse `json:"files,omitempty"`
@@ -117,7 +117,7 @@ func New(log *slog.Logger, getter ShutdownGetter, minioRepo helpers.MinioURLGene
 				EndedAt:                       s.EndedAt,
 				Reason:                        s.Reason,
 				CreatedByUser:                 s.CreatedByUser,
-				GenerationLossMwh:             s.GenerationLossMwh,
+				GenerationLossKwh:             s.GenerationLossKwh,
 				CreatedAt:                     s.CreatedAt,
 				IdleDischargeVolumeThousandM3: s.IdleDischargeVolumeThousandM3,
 				Files:                         helpers.TransformFilesWithURLs(r.Context(), s.Files, minioRepo, log),

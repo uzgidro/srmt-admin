@@ -97,11 +97,11 @@ func buildSummary(rows []discharge.SummaryRow, from, to, granularity string, loc
 
 		i := index[formatPeriod(row.BucketStart, granularity)]
 		curHPP.acc.vol[i] += row.VolumeMlnM3
-		curHPP.acc.loss[i] += row.GenerationLossMWh
+		curHPP.acc.loss[i] += row.GenerationLossKwh
 		curCas.acc.vol[i] += row.VolumeMlnM3
-		curCas.acc.loss[i] += row.GenerationLossMWh
+		curCas.acc.loss[i] += row.GenerationLossKwh
 		grand.vol[i] += row.VolumeMlnM3
-		grand.loss[i] += row.GenerationLossMWh
+		grand.loss[i] += row.GenerationLossKwh
 	}
 
 	var totalSeconds float64
@@ -120,7 +120,7 @@ func buildSummary(rows []discharge.SummaryRow, from, to, granularity string, loc
 				SummaryMetrics: discharge.SummaryMetrics{
 					VolumeMlnM3:       round3(acc.vol[i]),
 					AvgFlowRateM3S:    round3(avgFlow(acc.vol[i], ab.seconds)),
-					GenerationLossMWh: round3(acc.loss[i]),
+					GenerationLossKwh: round3(acc.loss[i]),
 				},
 			}
 			sumVol += acc.vol[i]
@@ -129,7 +129,7 @@ func buildSummary(rows []discharge.SummaryRow, from, to, granularity string, loc
 		total := discharge.SummaryMetrics{
 			VolumeMlnM3:       round3(sumVol),
 			AvgFlowRateM3S:    round3(avgFlow(sumVol, totalSeconds)),
-			GenerationLossMWh: round3(sumLoss),
+			GenerationLossKwh: round3(sumLoss),
 		}
 		return buckets, total
 	}

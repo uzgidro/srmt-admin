@@ -25,7 +25,7 @@ var summaryGranularities = map[string]struct{}{
 // every bucket, zeros included; stations outside the registry that have
 // discharges in the period are appended as a safety net. Discharges are
 // split proportionally across the buckets they overlap; generation loss
-// (shutdowns.generation_loss_mwh, 1:1 link) is split by the same
+// (shutdowns.generation_loss_kwh, 1:1 link) is split by the same
 // overlap/total-duration ratio. Ongoing discharges (end_time NULL) count up
 // to min(NOW(), period end).
 //
@@ -67,7 +67,7 @@ func (r *Repo) GetDischargeSummary(
 			&row.BucketStart,
 			&row.BucketSeconds,
 			&row.VolumeMlnM3,
-			&row.GenerationLossMWh,
+			&row.GenerationLossKwh,
 		); err != nil {
 			return nil, fmt.Errorf("%s: scan: %w", op, err)
 		}
@@ -162,7 +162,7 @@ bucket_overlaps AS (
              - GREATEST(d.start_time, b.bucket_start)))) AS overlap_seconds,
            d.flow_rate_m3_s,
            EXTRACT(EPOCH FROM (COALESCE(d.end_time, NOW()) - d.start_time)) AS discharge_seconds,
-           sh.generation_loss_mwh
+           sh.generation_loss_kwh
     FROM idle_water_discharges d
     LEFT JOIN shutdowns sh ON sh.idle_discharge_id = d.id
     JOIN buckets b ON d.start_time < b.bucket_end
@@ -174,8 +174,8 @@ SELECT s.cascade_id, s.cascade_name, s.hpp_id, s.hpp_name,
        COALESCE(SUM(o.overlap_seconds * o.flow_rate_m3_s / 1000000.0), 0) AS volume_mln_m3,
        COALESCE(SUM(CASE WHEN o.discharge_seconds > 0
                          THEN o.overlap_seconds / o.discharge_seconds
-                              * COALESCE(o.generation_loss_mwh, 0)
-                         ELSE 0 END), 0) AS generation_loss_mwh
+                              * COALESCE(o.generation_loss_kwh, 0)
+                         ELSE 0 END), 0) AS generation_loss_kwh
 FROM stations s
 CROSS JOIN buckets b
 LEFT JOIN bucket_overlaps o ON o.organization_id = s.hpp_id

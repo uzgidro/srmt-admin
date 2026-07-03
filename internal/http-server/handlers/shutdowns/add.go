@@ -22,7 +22,7 @@ type addRequest struct {
 	StartTime           time.Time  `json:"start_time" validate:"required"`
 	EndTime             *time.Time `json:"end_time,omitempty"`
 	Reason              *string    `json:"reason,omitempty"`
-	GenerationLossMwh   *float64   `json:"generation_loss,omitempty"`
+	GenerationLossKwh   *float64   `json:"generation_loss_kwh,omitempty"`
 	ReportedByContactID *int64     `json:"reported_by_contact_id,omitempty"`
 
 	IdleDischargeVolume *float64 `json:"idle_discharge_volume,omitempty"`
@@ -103,7 +103,7 @@ func Add(log *slog.Logger, adder ShutdownAdder, loc *time.Location) http.Handler
 			StartTime:           req.StartTime,
 			EndTime:             req.EndTime,
 			Reason:              req.Reason,
-			GenerationLossMwh:   req.GenerationLossMwh,
+			GenerationLossKwh:   req.GenerationLossKwh,
 			ReportedByContactID: req.ReportedByContactID,
 			CreatedByUserID:     userID,
 
