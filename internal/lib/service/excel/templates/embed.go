@@ -33,14 +33,15 @@ var FS embed.FS
 
 // Known template filenames. Exported so callers don't pass raw strings.
 const (
-	Sel            = "sel.xlsx"
-	GESProd        = "ges-prod.xlsx"
-	Discharge      = "discharge.xlsx"
-	ResSummary     = "res-summary.xlsx"
-	ResSummaryFilt = "res-summary-filter.xlsx"
-	ResSummaryHour = "res-summary-hourly.xlsx"
-	SC             = "sc.xlsx"
-	OwnNeeds       = "own-needs.xlsx"
+	Sel                     = "sel.xlsx"
+	GESProd                 = "ges-prod.xlsx"
+	Discharge               = "discharge.xlsx"
+	ResSummary              = "res-summary.xlsx"
+	ResSummaryFilt          = "res-summary-filter.xlsx"
+	ResSummaryHour          = "res-summary-hourly.xlsx"
+	SC                      = "sc.xlsx"
+	OwnNeeds                = "own-needs.xlsx"
+	DischargeSummaryMonthly = "discharge-summary-monthly.xlsx"
 )
 
 // AllNames returns every embedded template filename. Used at startup to
@@ -50,6 +51,7 @@ func AllNames() []string {
 	return []string{
 		Sel, GESProd, Discharge, ResSummary,
 		ResSummaryFilt, ResSummaryHour, SC, OwnNeeds,
+		DischargeSummaryMonthly,
 	}
 }
 
