@@ -168,6 +168,7 @@ import (
 	dischargesvc "srmt-admin/internal/lib/service/discharge"
 	dutyviolationssvc "srmt-admin/internal/lib/service/dutyviolations"
 	dischargeExcelGen "srmt-admin/internal/lib/service/excel/discharge"
+	dischargeSummaryExcelGen "srmt-admin/internal/lib/service/excel/discharge-summary"
 	excelgen "srmt-admin/internal/lib/service/excel/reservoir-summary"
 	reservoirHourlyExcelGen "srmt-admin/internal/lib/service/excel/reservoir-summary-hourly"
 	selExcelGen "srmt-admin/internal/lib/service/excel/sel"
@@ -485,6 +486,12 @@ func SetupRoutes(router *chi.Mux, deps *AppDependencies) {
 				loc,
 			))
 			r.Get("/discharges/summary", dischargeSummary.New(deps.Log, deps.PgRepo, loc))
+			r.Get("/discharges/summary/export", dischargeSummary.Export(
+				deps.Log,
+				deps.PgRepo,
+				dischargeSummaryExcelGen.New(deps.TemplateOverrideDir),
+				loc,
+			))
 
 			r.Get("/incidents", incidentsHandler.Get(deps.Log, deps.PgRepo, deps.MinioRepo, loc))
 			r.Post("/incidents", incidentsHandler.Add(deps.Log, deps.PgRepo))

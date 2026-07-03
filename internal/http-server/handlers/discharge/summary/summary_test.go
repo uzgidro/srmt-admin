@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 
@@ -164,5 +165,28 @@ func TestSummaryHandler_HappyPath(t *testing.T) {
 	}
 	if s.GrandTotal.Total.VolumeMlnM3 != 2.678 || s.GrandTotal.Total.GenerationLossKwh != 12.5 {
 		t.Errorf("grand total = %+v, want volume 2.678, loss 12.5", s.GrandTotal.Total)
+	}
+}
+
+// A request that is invalid in two ways at once — malformed 'from' AND a
+// granularity outside the enum — must return the granularity error, exactly
+// as before the parsePeriodQuery extraction: granularity is validated before
+// date parsing (pre-refactor precedence on master).
+func TestSummaryHandler_ValidationPrecedence_GranularityBeforeDates(t *testing.T) {
+	m := &mockGetter{}
+	rr := doRequest(t, m, "?from=15.01.2026&to=2026-01-31&granularity=week")
+
+	if rr.Code != http.StatusBadRequest {
+		t.Fatalf("status = %d, want 400", rr.Code)
+	}
+	body := rr.Body.String()
+	if !strings.Contains(body, "granularity") {
+		t.Errorf("body = %s, want the granularity error message", body)
+	}
+	if strings.Contains(body, "date format") {
+		t.Errorf("body = %s, want granularity error to win over date-format error", body)
+	}
+	if m.called {
+		t.Error("repository was called despite invalid input")
 	}
 }
