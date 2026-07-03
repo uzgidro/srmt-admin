@@ -307,6 +307,46 @@ LibreOffice на сервере).
   `SUM(...)` по строкам своих ГЭС / каскадов, а не вбитые числа:
   книга остаётся согласованной при ручной правке значений станций.
 
+### Пример запроса
+
+```http
+GET /discharges/summary/export?from=2026-01-01&to=2026-06-30
+GET /discharges/summary/export?from=2026-01-01&to=2026-06-30&format=pdf
+```
+
+Ответ — бинарный файл (не JSON). На фронте: скачивать как blob и
+сохранять под именем из `Content-Disposition`, а не парсить как текст.
+
+```ts
+const res = await fetch(
+  `/discharges/summary/export?from=${from}&to=${to}&format=${format}`,
+  { headers: { Authorization: `Bearer ${token}` } }
+);
+if (!res.ok) {
+  // тело ошибки — JSON вида {"error": "..."}
+  throw new Error((await res.json()).error);
+}
+const blob = await res.blob();
+const url = URL.createObjectURL(blob);
+const a = document.createElement('a');
+a.href = url;
+a.download = `discharge-summary-${from}_${to}.${format === 'pdf' ? 'pdf' : 'xlsx'}`;
+a.click();
+URL.revokeObjectURL(url);
+```
+
+### Заголовки ответа (200)
+
+| Заголовок | Значение |
+|---|---|
+| `Content-Type` | `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet` (excel) / `application/pdf` (pdf) |
+| `Content-Disposition` | `attachment; filename="Холостые-сбросы-сводка-{from}_{to}.{ext}"` |
+| `Content-Length` | размер файла в байтах |
+
+Имя в `Content-Disposition` — кириллица; если берёте имя из заголовка,
+декодируйте с учётом кодировки. Проще задать `download` на клиенте
+самостоятельно (см. пример выше).
+
 ### Имена файлов
 
 - Excel: `Холостые-сбросы-сводка-{from}_{to}.xlsx`
@@ -314,6 +354,14 @@ LibreOffice на сервере).
 
 `{from}`/`{to}` — как переданы в запросе, например
 `Холостые-сбросы-сводка-2026-01-01_2026-06-30.xlsx`.
+
+### PDF: первый запрос после рестарта сервера медленный
+
+PDF рендерится конвертацией xlsx через LibreOffice. На «холодном»
+сервере первый запуск LibreOffice занимает несколько секунд —
+последующие PDF отдаются быстро. Excel-экспорт этим не затронут. На
+фронте: показывать индикатор загрузки при `format=pdf` и не ставить
+агрессивный клиентский таймаут на первый PDF-запрос.
 
 ### Коды ответов
 
