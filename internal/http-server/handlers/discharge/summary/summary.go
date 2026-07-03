@@ -107,11 +107,9 @@ func New(log *slog.Logger, getter SummaryGetter, loc *time.Location) http.Handle
 			slog.String("request_id", middleware.GetReqID(r.Context())),
 		)
 
-		pq, ok := parsePeriodQuery(w, r, log, loc)
-		if !ok {
-			return
-		}
-
+		// Granularity is validated BEFORE the period params to keep the
+		// pre-refactor precedence: a request with both a malformed date and
+		// a granularity outside the enum returns the granularity error.
 		granularity := r.URL.Query().Get("granularity")
 		if granularity == "" {
 			granularity = "month" // default
@@ -120,6 +118,11 @@ func New(log *slog.Logger, getter SummaryGetter, loc *time.Location) http.Handle
 			log.Warn("invalid granularity parameter", slog.String("granularity", granularity))
 			render.Status(r, http.StatusBadRequest)
 			render.JSON(w, r, resp.BadRequest("Invalid granularity parameter. Expected 'day', 'month' or 'year'"))
+			return
+		}
+
+		pq, ok := parsePeriodQuery(w, r, log, loc)
+		if !ok {
 			return
 		}
 
