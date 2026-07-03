@@ -142,32 +142,11 @@ func exportPDF(w http.ResponseWriter, excelFile *excelize.File, fromStr, toStr s
 	}
 	defer os.RemoveAll(tempDir)
 
-	// Add page margins for the PDF conversion. The workbook is multi-sheet
-	// (Hajm / Oqim / Quvvat) and soffice renders every sheet's print area,
-	// so the margins must be set on ALL sheets, not just the first one.
-	marginTop := 0.75
-	marginBottom := 0.3
-	marginLeft := 0.7
-	marginRight := 0.7
-	marginHeader := 0.3
-	marginFooter := 0.0
+	// Page setup (landscape A4, fit-to-width, tight margins) is baked into
+	// the workbook by the generator's Phase 6 on every sheet, so soffice
+	// picks it up directly — nothing to configure here.
 
-	for _, sheet := range excelFile.GetSheetList() {
-		if err := excelFile.SetPageMargins(sheet,
-			&excelize.PageLayoutMarginsOptions{
-				Top:    &marginTop,
-				Bottom: &marginBottom,
-				Left:   &marginLeft,
-				Right:  &marginRight,
-				Header: &marginHeader,
-				Footer: &marginFooter,
-			},
-		); err != nil {
-			return fmt.Errorf("failed to set page margins on sheet %q: %w", sheet, err)
-		}
-	}
-
-	// Save Excel file temporarily with margins
+	// Save Excel file temporarily
 	excelPath := filepath.Join(tempDir, "discharge-summary.xlsx")
 	if err := excelFile.SaveAs(excelPath); err != nil {
 		return fmt.Errorf("failed to save Excel file: %w", err)

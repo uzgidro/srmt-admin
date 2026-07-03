@@ -340,8 +340,42 @@ func fillSheet(f *excelize.File, spec sheetSpec, sum *discharge.Summary, showYea
 	}); err != nil {
 		return fmt.Errorf("set print_area: %w", err)
 	}
+
+	// Phase 6: page setup so every month column + Хаммаси fits on one page
+	// width when printed / converted to PDF. Landscape A4, "fit to page" with
+	// FitToWidth=1 (all columns on one horizontal page) and FitToHeight=0
+	// (do not squeeze the vertical — a long HPP list may span several pages
+	// down). FitToWidth/FitToHeight only take effect when the sheet's
+	// fitToPage flag is on, so set both. Margins are tight to leave the width
+	// for data; these apply to the xlsx printout AND the LibreOffice PDF.
+	if err := f.SetSheetProps(sheet, &excelize.SheetPropsOptions{
+		FitToPage: boolPtr(true),
+	}); err != nil {
+		return fmt.Errorf("set sheet props: %w", err)
+	}
+	if err := f.SetPageLayout(sheet, &excelize.PageLayoutOptions{
+		Orientation: strPtr("landscape"),
+		Size:        intPtr(9), // A4
+		FitToWidth:  intPtr(1),
+		FitToHeight: intPtr(0),
+	}); err != nil {
+		return fmt.Errorf("set page layout: %w", err)
+	}
+	margin := 0.3
+	header := 0.2
+	footer := 0.0
+	if err := f.SetPageMargins(sheet, &excelize.PageLayoutMarginsOptions{
+		Top: &margin, Bottom: &margin, Left: &margin, Right: &margin,
+		Header: &header, Footer: &footer,
+	}); err != nil {
+		return fmt.Errorf("set page margins: %w", err)
+	}
 	return nil
 }
+
+func boolPtr(b bool) *bool { return &b }
+func strPtr(s string) *string { return &s }
+func intPtr(i int) *int    { return &i }
 
 // monthHeader renders one month-column header, e.g. "Январь, млн.м3" or —
 // when the period spans years — "Январь 2026, млн.м3". period is the

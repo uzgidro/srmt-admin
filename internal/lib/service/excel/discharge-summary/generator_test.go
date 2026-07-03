@@ -407,6 +407,44 @@ func TestGenerateExcel_PrintArea(t *testing.T) {
 	}
 }
 
+// TestGenerateExcel_PageLayout: every sheet is set up to print landscape,
+// fit-to-width on one horizontal page (so all month columns + Хаммаси stay
+// on one page instead of spilling onto a second), with the vertical left
+// unconstrained. This drives both the xlsx printout and the LibreOffice PDF.
+func TestGenerateExcel_PageLayout(t *testing.T) {
+	f := generate(t, fixtureSummary())
+	for _, sheet := range allSheets {
+		layout, err := f.GetPageLayout(sheet)
+		if err != nil {
+			t.Fatalf("%s: GetPageLayout: %v", sheet, err)
+		}
+		if layout.Orientation == nil || *layout.Orientation != "landscape" {
+			t.Errorf("%s: orientation = %q, want landscape", sheet, deref(layout.Orientation))
+		}
+		if layout.FitToWidth == nil || *layout.FitToWidth != 1 {
+			t.Errorf("%s: FitToWidth = %v, want 1", sheet, layout.FitToWidth)
+		}
+		if layout.FitToHeight == nil || *layout.FitToHeight != 0 {
+			t.Errorf("%s: FitToHeight = %v, want 0", sheet, layout.FitToHeight)
+		}
+
+		props, err := f.GetSheetProps(sheet)
+		if err != nil {
+			t.Fatalf("%s: GetSheetProps: %v", sheet, err)
+		}
+		if props.FitToPage == nil || !*props.FitToPage {
+			t.Errorf("%s: FitToPage not true (fit-to-width needs it)", sheet)
+		}
+	}
+}
+
+func deref(s *string) string {
+	if s == nil {
+		return "<nil>"
+	}
+	return *s
+}
+
 // TestGenerateExcel_EmptySummary: zero cascades → both seed rows removed,
 // grand month cells hold plain 0 values (no dangling formulas).
 func TestGenerateExcel_EmptySummary(t *testing.T) {
