@@ -42,6 +42,7 @@ const (
 	SC                      = "sc.xlsx"
 	OwnNeeds                = "own-needs.xlsx"
 	DischargeSummaryMonthly = "discharge-summary-monthly.xlsx"
+	MiniMicroProd           = "mini-micro-prod.xlsx"
 )
 
 // AllNames returns every embedded template filename. Used at startup to
@@ -51,7 +52,7 @@ func AllNames() []string {
 	return []string{
 		Sel, GESProd, Discharge, ResSummary,
 		ResSummaryFilt, ResSummaryHour, SC, OwnNeeds,
-		DischargeSummaryMonthly,
+		DischargeSummaryMonthly, MiniMicroProd,
 	}
 }
 

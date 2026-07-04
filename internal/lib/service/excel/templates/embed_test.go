@@ -14,8 +14,8 @@ import (
 // truncated copy.
 func TestEmbeddedAllPresent(t *testing.T) {
 	names := AllNames()
-	if len(names) != 9 {
-		t.Fatalf("AllNames len: want 9, got %d", len(names))
+	if len(names) != 10 {
+		t.Fatalf("AllNames len: want 10, got %d", len(names))
 	}
 	for _, name := range names {
 		data, err := FS.ReadFile(name)
