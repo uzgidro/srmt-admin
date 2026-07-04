@@ -379,12 +379,17 @@ func fillSubtotalRow(f *excelize.File, sheet string, sec section,
 	writePlanFormulas(f, sheet, row)
 }
 
-// writePlanFormulas writes T = IFERROR(S/D*100,0) (percent to plan) and
+// writePlanFormulas writes T = IFERROR(S/D,0) (percent to plan) and
 // U = S-D (difference) for the given row. DuplicateRowTo copies formula text
 // verbatim without rewriting references, so the generator always writes these
 // per-row rather than relying on the template.
+//
+// T is a bare ratio, NOT multiplied by 100: the template's T column carries
+// the built-in percent format (numFmtID 9 = "0%"), which does the ×100 at
+// display time. A stored 0.56 renders as "56%"; multiplying in the formula
+// would render "5600%".
 func writePlanFormulas(f *excelize.File, sheet string, row int) {
-	_ = f.SetCellFormula(sheet, cell("T", row), fmt.Sprintf("IFERROR(S%[1]d/D%[1]d*100,0)", row))
+	_ = f.SetCellFormula(sheet, cell("T", row), fmt.Sprintf("IFERROR(S%[1]d/D%[1]d,0)", row))
 	_ = f.SetCellFormula(sheet, cell("U", row), fmt.Sprintf("S%[1]d-D%[1]d", row))
 }
 

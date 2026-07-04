@@ -296,15 +296,22 @@ func TestSubtotalSumFormulas(t *testing.T) {
 
 // TestPerRowPlanFormulas: T/U per-station formulas are written by the
 // generator (not relied upon from the template).
+//
+// The template's T column carries the built-in percent number format
+// (numFmtID 9 = "0%"), which multiplies the stored value by 100 at display
+// time. The formula therefore must NOT multiply by 100 itself — a stored
+// 0.56 renders as "56%"; a stored 56 would render as "5600%". Regression
+// pin for the double-multiplication bug caught against the hand-made
+// report.
 func TestPerRowPlanFormulas(t *testing.T) {
 	f := render(t, fixtureParams())
 	defer f.Close()
 	sheet := sheetName(t, f)
 
-	// T8 = IFERROR(S8/D8*100,0).
+	// T8 = IFERROR(S8/D8,0) — ratio only; the 0% format does the ×100.
 	t8, _ := f.GetCellFormula(sheet, "T8")
-	if !strings.Contains(t8, "IFERROR") || !strings.Contains(t8, "S8/D8") {
-		t.Errorf("T8 formula = %q, want IFERROR(S8/D8*100,0)", t8)
+	if t8 != "IFERROR(S8/D8,0)" {
+		t.Errorf("T8 formula = %q, want IFERROR(S8/D8,0) (no *100 — cell format is 0%%)", t8)
 	}
 	// U8 = S8-D8.
 	u8, _ := f.GetCellFormula(sheet, "U8")
@@ -314,8 +321,8 @@ func TestPerRowPlanFormulas(t *testing.T) {
 
 	// Subtotal rows carry the same formula form on their own row.
 	t10, _ := f.GetCellFormula(sheet, "T10")
-	if !strings.Contains(t10, "S10/D10") {
-		t.Errorf("T10 subtotal formula = %q, want IFERROR(S10/D10*100,0)", t10)
+	if t10 != "IFERROR(S10/D10,0)" {
+		t.Errorf("T10 subtotal formula = %q, want IFERROR(S10/D10,0)", t10)
 	}
 	u15, _ := f.GetCellFormula(sheet, "U15")
 	if !strings.Contains(u15, "S15-D15") {
