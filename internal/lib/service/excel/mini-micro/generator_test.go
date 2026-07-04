@@ -398,6 +398,64 @@ func TestEmptyMicroSection(t *testing.T) {
 	}
 }
 
+// TestEmptyMiniSection: Mini=nil with a populated micro section (mirror of
+// TestEmptyMicroSection). The mini seed row is removed so the mini subtotal
+// sits directly under the mini title, and every micro boundary below it lands
+// correctly.
+func TestEmptyMiniSection(t *testing.T) {
+	p := fixtureParams()
+	p.Mini = nil
+	// Keep only two micro stations so the expected layout is compact.
+	p.Micro = []Station{
+		{Report: station("Микро-1", 0.5, 5, 8, 6, 0.1, 0.9, 0.01, 1.1, 10.5, 2, 1, fptr(5.0)), YTDPlan: 12.0},
+		{Report: station("Микро-2", 0.6, 6, 9, 7, 0.2, 1.0, 0.02, 1.2, 11.5, 2, 2, fptr(6.0)), YTDPlan: 13.0},
+	}
+	f := render(t, p)
+	defer f.Close()
+	sheet := sheetName(t, f)
+
+	// Mini title 7, mini subtotal directly beneath at 8 (seed removed).
+	if v := rawCell(t, f, sheet, "A7"); v != "Кичик ГЭСлар" {
+		t.Errorf("A7 (mini title) = %q", v)
+	}
+	if v := rawCell(t, f, sheet, "A8"); v != "Кичик ГЭСлар бўйича жами:" {
+		t.Errorf("A8 = %q, want mini subtotal directly under title", v)
+	}
+
+	// Micro title 9, station rows 10-11, subtotal 12.
+	if v := rawCell(t, f, sheet, "A9"); v != "микроГЭСлар" {
+		t.Errorf("A9 (micro title) = %q", v)
+	}
+	if v := rawCell(t, f, sheet, "A12"); v != "микроГЭСлар бўйича жами:" {
+		t.Errorf("A12 (micro subtotal) = %q", v)
+	}
+
+	// Micro A-numbering resets to 1,2; names land in B.
+	if v := rawCell(t, f, sheet, "A10"); v != "1" {
+		t.Errorf("A10 = %q, want 1", v)
+	}
+	if v := rawCell(t, f, sheet, "A11"); v != "2" {
+		t.Errorf("A11 = %q, want 2", v)
+	}
+	if v := rawCell(t, f, sheet, "B10"); v != "Микро-1" {
+		t.Errorf("B10 = %q, want Микро-1", v)
+	}
+	if v := rawCell(t, f, sheet, "B11"); v != "Микро-2" {
+		t.Errorf("B11 = %q, want Микро-2", v)
+	}
+
+	// Print_Area last row = 12.
+	var printArea string
+	for _, dn := range f.GetDefinedName() {
+		if dn.Name == "_xlnm.Print_Area" {
+			printArea = dn.RefersTo
+		}
+	}
+	if !strings.Contains(printArea, "$A$1:$U$12") {
+		t.Errorf("Print_Area = %q, want to contain $A$1:$U$12", printArea)
+	}
+}
+
 // TestBothSectionsEmpty: both nil → no panic, header intact, both subtotals
 // sit directly under their titles.
 func TestBothSectionsEmpty(t *testing.T) {
