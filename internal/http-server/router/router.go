@@ -177,6 +177,7 @@ import (
 	hrmaccess "srmt-admin/internal/lib/service/hrm/access"
 	gesreporthandler "srmt-admin/internal/http-server/handlers/ges-report"
 	gesgen "srmt-admin/internal/lib/service/excel/ges"
+	miniMicroGen "srmt-admin/internal/lib/service/excel/mini-micro"
 	ownneedsgen "srmt-admin/internal/lib/service/excel/ownneeds"
 	"srmt-admin/internal/lib/service/excel/templates"
 	gesreportsvc "srmt-admin/internal/lib/service/ges-report"
@@ -282,6 +283,9 @@ func SetupRoutes(router *chi.Mux, deps *AppDependencies) {
 			loc,
 		))
 		r.Get("/ges-report/export", gesreporthandler.Export(deps.Log, deps.GESReportService, deps.PgRepo, deps.PgRepo, gesgen.New(deps.TemplateOverrideDir), loc))
+		r.Get("/ges-report/mini-micro/export", gesreporthandler.ExportMiniMicro(
+			deps.Log, deps.GESReportService, deps.PgRepo, deps.PgRepo, deps.PgRepo,
+			miniMicroGen.New(deps.TemplateOverrideDir), loc))
 		r.Get("/ges-report/own-needs/export", gesreporthandler.ExportOwnNeeds(deps.Log, deps.GESReportService, ownneedsgen.New(deps.TemplateOverrideDir), loc))
 		r.Get("/reservoir-flood/export", reservoirfloodhandler.GetExport(
 			deps.Log,
@@ -686,6 +690,9 @@ func SetupRoutes(router *chi.Mux, deps *AppDependencies) {
 			r.Group(func(r chi.Router) {
 				r.Use(mwauth.RequireAnyRole("sc", "rais"))
 				r.Get("/export", gesreporthandler.Export(deps.Log, deps.GESReportService, deps.PgRepo, deps.PgRepo, gesgen.New(deps.TemplateOverrideDir), loc))
+				r.Get("/mini-micro/export", gesreporthandler.ExportMiniMicro(
+					deps.Log, deps.GESReportService, deps.PgRepo, deps.PgRepo, deps.PgRepo,
+					miniMicroGen.New(deps.TemplateOverrideDir), loc))
 				r.Get("/own-needs/export", gesreporthandler.ExportOwnNeeds(deps.Log, deps.GESReportService, ownneedsgen.New(deps.TemplateOverrideDir), loc))
 				r.Post("/config", gesreporthandler.UpsertConfig(deps.Log, deps.PgRepo))
 				r.Delete("/config", gesreporthandler.DeleteConfig(deps.Log, deps.PgRepo))
