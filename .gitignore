@@ -8,6 +8,7 @@ wire_gen.go
 /.claude
 /.vscode
 /.worktrees
+/.serena
 /prime
 
 # Config files (contain secrets)
