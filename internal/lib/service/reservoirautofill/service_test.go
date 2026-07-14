@@ -182,6 +182,27 @@ func TestRun_SkipsOrgNotInConfig(t *testing.T) {
 	}
 }
 
+// StartScheduler must exit promptly when the context is cancelled.
+func TestStartScheduler_ContextCancel(t *testing.T) {
+	svc := newService(&mockFetcher{}, &mockConfigGetter{}, &mockCurve{}, &mockFiller{}, &mockSystemUser{id: 1})
+
+	ctx, cancel := context.WithCancel(context.Background())
+	done := make(chan struct{})
+	go func() {
+		svc.StartScheduler(ctx)
+		close(done)
+	}()
+
+	cancel()
+
+	select {
+	case <-done:
+		// exited as expected
+	case <-time.After(5 * time.Second):
+		t.Fatal("scheduler goroutine did not exit after context cancellation")
+	}
+}
+
 func assertOptional(t *testing.T, name string, o optional.Optional[float64], want float64) {
 	t.Helper()
 	if !o.Set || o.Value == nil {

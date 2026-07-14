@@ -6,6 +6,10 @@ import (
 	"srmt-admin/internal/config"
 	"srmt-admin/internal/lib/service/alarm"
 	"srmt-admin/internal/lib/service/ascue"
+	"srmt-admin/internal/lib/service/dayrotation"
+	dischargesvc "srmt-admin/internal/lib/service/discharge"
+	dutyviolationssvc "srmt-admin/internal/lib/service/dutyviolations"
+	gesreportsvc "srmt-admin/internal/lib/service/ges-report"
 	hrmaccess "srmt-admin/internal/lib/service/hrm/access"
 	hrmanalytics "srmt-admin/internal/lib/service/hrm/analytics"
 	hrmcompetency "srmt-admin/internal/lib/service/hrm/competency"
@@ -19,15 +23,12 @@ import (
 	hrmtimesheet "srmt-admin/internal/lib/service/hrm/timesheet"
 	hrmtraining "srmt-admin/internal/lib/service/hrm/training"
 	hrmvacation "srmt-admin/internal/lib/service/hrm/vacation"
-	"srmt-admin/internal/lib/service/dayrotation"
-	dischargesvc "srmt-admin/internal/lib/service/discharge"
-	dutyviolationssvc "srmt-admin/internal/lib/service/dutyviolations"
-	gesreportsvc "srmt-admin/internal/lib/service/ges-report"
 	"srmt-admin/internal/lib/service/metrics"
 	"srmt-admin/internal/lib/service/reservoir"
-	"srmt-admin/internal/lib/service/weather"
 	reservoirhourly "srmt-admin/internal/lib/service/reservoir-hourly"
+	"srmt-admin/internal/lib/service/reservoirautofill"
 	selsvc "srmt-admin/internal/lib/service/sel"
+	"srmt-admin/internal/lib/service/weather"
 	"srmt-admin/internal/storage/redis"
 	"srmt-admin/internal/storage/repo"
 	"srmt-admin/internal/token"
@@ -61,6 +62,7 @@ var ServiceProviderSet = wire.NewSet(
 	ProvideSelService,
 	ProvideWeatherFetcher,
 	ProvideDayRotationService,
+	ProvideReservoirAutofillService,
 	ProvideGESReportService,
 	ProvideDischargeService,
 	ProvideDutyViolationsService,
@@ -190,6 +192,19 @@ func ProvideWeatherFetcher(cfg *config.Config, client *http.Client) *weather.Fet
 // ProvideDayRotationService creates the day rotation service for auto-closing ongoing shutdowns and discharges
 func ProvideDayRotationService(pgRepo *repo.Repo, weatherFetcher *weather.Fetcher, loc *time.Location, log *slog.Logger) *dayrotation.Service {
 	return dayrotation.NewService(pgRepo, pgRepo, pgRepo, weatherFetcher, loc, log)
+}
+
+// ProvideReservoirAutofillService creates the background service that fills
+// empty reservoir_data cells from the static.uz snapshot. Returns nil when the
+// reservoir fetcher is unconfigured (no static.uz source), like the hourly
+// service. *repo.Repo satisfies ConfigGetter, ByLevelByOrg, Filler and
+// SystemUserCreator; the fetcher satisfies StaticFetcher.
+func ProvideReservoirAutofillService(fetcher *reservoir.Fetcher, pgRepo *repo.Repo, loc *time.Location, log *slog.Logger) *reservoirautofill.Service {
+	if fetcher == nil {
+		return nil
+	}
+	sysUser := reservoirautofill.NewCachedSystemUser(pgRepo, log)
+	return reservoirautofill.NewService(fetcher, pgRepo, pgRepo, pgRepo, sysUser, loc, log)
 }
 
 // ProvideGESReportService creates the GES daily report service

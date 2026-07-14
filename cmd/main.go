@@ -67,6 +67,13 @@ func main() {
 		go app.DayRotationService.StartScheduler(rotationCtx)
 	}
 
+	// Start reservoir autofill scheduler — fills empty reservoir_data cells
+	// from static.uz daily, so days an operator forgot to save still land in
+	// the DB. Shares the rotation context so it stops on shutdown too.
+	if app.ReservoirAutofillService != nil {
+		go app.ReservoirAutofillService.StartScheduler(rotationCtx)
+	}
+
 	// Start HTTP server with graceful shutdown
 	log.Info("starting http server", "address", app.Config.HttpServer.Address)
 

@@ -74,6 +74,35 @@ func NewService(
 	}
 }
 
+// StartScheduler runs the autofill daily at runHour (04:00 Tashkent). It fills
+// the current day — the same day the read path reads for that date. Blocks
+// until ctx is cancelled. Mirrors dayrotation.StartScheduler.
+func (s *Service) StartScheduler(ctx context.Context) {
+	for {
+		now := time.Now().In(s.loc)
+		next := time.Date(now.Year(), now.Month(), now.Day(), s.runHour, 0, 0, 0, s.loc)
+		if !next.After(now) {
+			next = next.Add(24 * time.Hour)
+		}
+		wait := next.Sub(now)
+
+		s.log.Info("next reservoir autofill scheduled",
+			slog.String("run_at", next.Format(time.RFC3339)),
+			slog.Duration("in", wait))
+
+		timer := time.NewTimer(wait)
+		select {
+		case <-ctx.Done():
+			timer.Stop()
+			s.log.Info("reservoir autofill scheduler stopped")
+			return
+		case <-timer.C:
+			date := next.Format("2006-01-02")
+			s.Run(ctx, date)
+		}
+	}
+}
+
 // Run fills empty reservoir_data for the given date (YYYY-MM-DD) from the
 // static.uz snapshot. Errors are logged and abort the cycle; they never panic.
 func (s *Service) Run(ctx context.Context, date string) {
