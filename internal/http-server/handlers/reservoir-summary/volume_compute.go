@@ -146,7 +146,8 @@ func applyStaticFallbacks(
 			}
 		}
 
-		// Snapshot wins universally — operator's manual POST always surfaces.
+		// Snapshot wins universally — operator's manual POST always surfaces,
+		// and the row is left completely untouched (IsEdited stays nil).
 		if summary.Volume.Current != 0 {
 			continue
 		}
@@ -158,30 +159,61 @@ func applyStaticFallbacks(
 			}
 		}
 
-		// Strategy fires only when snapshot is zero. Both strategies are
-		// symmetric: try the configured primary source, then the other one,
-		// then leave Volume at 0.
-		var primary, fallback volumeProvider
-		switch source {
-		case volumeSourceLevelVolume:
-			primary = curveProvider{ctx: ctx, log: log, curve: curve}
-			fallback = staticUzProvider{data: staticData}
-		default: // volumeSourceStatic + unknown values
-			primary = staticUzProvider{data: staticData}
-			fallback = curveProvider{ctx: ctx, log: log, curve: curve}
-		}
-
-		if v, ok := primary.volume(*summary.OrganizationID, summary.Level.Current); ok {
-			summary.Volume.Current = v
-			summary.Volume.IsEdited = &isEdited
-			continue
-		}
-		if v, ok := fallback.volume(*summary.OrganizationID, summary.Level.Current); ok {
+		// snapshotVolume passed as 0 here: the non-zero case already returned
+		// above, so resolveVolume only runs its source strategy.
+		if v, ok := resolveVolume(ctx, log, *summary.OrganizationID, summary.Level.Current, 0, staticData, curve, source); ok {
 			summary.Volume.Current = v
 			summary.Volume.IsEdited = &isEdited
 		}
-		// Both sources empty → Volume stays 0 (the SQL default).
+		// All sources empty → Volume stays 0 (the SQL default).
 	}
+}
+
+// resolveVolume is the per-organization volume strategy shared by the read
+// path (applyStaticFallbacks) and the background autofill service. It returns
+// (value, true) when a volume was resolved and (0, false) when the caller
+// should keep whatever it had.
+//
+//   - snapshotVolume != 0 (operator typed a value): returns (snapshotVolume,
+//     true) and never consults either source — the manual entry always wins.
+//   - snapshotVolume == 0: runs the configured strategy, symmetric in both
+//     directions — try the primary source, then the other, then (0, false):
+//     "static" (default):   static.uz Volume → curve
+//     "level_volume":       curve → static.uz Volume
+//
+// Empty/unknown source degrades to "static".
+func resolveVolume(
+	ctx context.Context,
+	log *slog.Logger,
+	orgID int64,
+	level float64,
+	snapshotVolume float64,
+	staticData *dto.ReservoirData,
+	curve volumeByLevelByOrg,
+	source string,
+) (float64, bool) {
+	// Snapshot wins universally — operator's manual POST always surfaces.
+	if snapshotVolume != 0 {
+		return snapshotVolume, true
+	}
+
+	var primary, fallback volumeProvider
+	switch source {
+	case volumeSourceLevelVolume:
+		primary = curveProvider{ctx: ctx, log: log, curve: curve}
+		fallback = staticUzProvider{data: staticData}
+	default: // volumeSourceStatic + unknown values
+		primary = staticUzProvider{data: staticData}
+		fallback = curveProvider{ctx: ctx, log: log, curve: curve}
+	}
+
+	if v, ok := primary.volume(orgID, level); ok {
+		return v, true
+	}
+	if v, ok := fallback.volume(orgID, level); ok {
+		return v, true
+	}
+	return 0, false
 }
 
 // volumeProvider abstracts the two sources of volume so the strategy switch
