@@ -96,7 +96,10 @@ func (f *Fetcher) FetchAll(ctx context.Context, date string) (map[int64]*dto.Res
 	return result, nil
 }
 
-// FetchDataAtDayBegin - Data at 06:00
+// FetchDataAtDayBegin returns the static.uz snapshot at the start of `date`
+// (the record whose Time.Hour() == 0, i.e. 00:00 — NOT 06:00 as an earlier
+// comment claimed). The read path and the autofill service both key this
+// snapshot to the same calendar `date`.
 func (f *Fetcher) FetchDataAtDayBegin(ctx context.Context, date string) (map[int64]*dto.OrganizationWithData, error) {
 	const op = "reservoir.fetcher.FetchAll"
 
