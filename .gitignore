@@ -1,6 +1,7 @@
 .idea
 build
 nul
+_nul
 wire_gen.go
 *.exe
 
