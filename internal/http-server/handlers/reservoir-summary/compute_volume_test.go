@@ -2,7 +2,6 @@ package reservoirsummary
 
 import (
 	"context"
-	"errors"
 	"log/slog"
 	"os"
 	"testing"
@@ -12,6 +11,9 @@ import (
 	"srmt-admin/internal/storage"
 )
 
+// mockCurveRepo satisfies volume.ByLevelByOrg for applyStaticFallbacks tests.
+// The pure volume strategy (Resolve/FromLevel) is unit-tested in its own
+// package: internal/lib/service/reservoir/volume.
 type mockCurveRepo struct {
 	calls  []curveCall
 	volume float64
@@ -30,140 +32,6 @@ func (m *mockCurveRepo) GetVolumeByLevelByOrg(_ context.Context, orgID int64, le
 
 func newTestLogger() *slog.Logger {
 	return slog.New(slog.NewTextHandler(os.Stderr, nil))
-}
-
-func TestComputeVolumeFromLevel_OK(t *testing.T) {
-	repo := &mockCurveRepo{volume: 100.0}
-	got, ok := computeVolumeFromLevel(context.Background(), newTestLogger(), repo, 96, 200.5)
-	if !ok {
-		t.Fatalf("expected ok=true, got false")
-	}
-	if got != 100.0 {
-		t.Errorf("expected 100.0, got %f", got)
-	}
-	if len(repo.calls) != 1 || repo.calls[0].orgID != 96 || repo.calls[0].level != 200.5 {
-		t.Errorf("unexpected calls: %+v", repo.calls)
-	}
-}
-
-func TestComputeVolumeFromLevel_NotConfigured(t *testing.T) {
-	repo := &mockCurveRepo{err: storage.ErrLevelVolumeNotConfigured}
-	got, ok := computeVolumeFromLevel(context.Background(), newTestLogger(), repo, 96, 200.0)
-	if ok {
-		t.Errorf("expected ok=false on not-configured, got true")
-	}
-	if got != 0 {
-		t.Errorf("expected 0, got %f", got)
-	}
-}
-
-func TestComputeVolumeFromLevel_OutOfRange(t *testing.T) {
-	repo := &mockCurveRepo{err: storage.ErrLevelOutOfCurveRange}
-	got, ok := computeVolumeFromLevel(context.Background(), newTestLogger(), repo, 96, 999.0)
-	if ok {
-		t.Errorf("expected ok=false on out-of-range, got true")
-	}
-	if got != 0 {
-		t.Errorf("expected 0, got %f", got)
-	}
-}
-
-func TestComputeVolumeFromLevel_OtherError(t *testing.T) {
-	repo := &mockCurveRepo{err: errors.New("db down")}
-	got, ok := computeVolumeFromLevel(context.Background(), newTestLogger(), repo, 96, 200.0)
-	if ok {
-		t.Errorf("expected ok=false on generic error, got true")
-	}
-	if got != 0 {
-		t.Errorf("expected 0, got %f", got)
-	}
-}
-
-// --- resolveVolume: the per-org volume strategy extracted for reuse by the
-// background autofill service. Same rules as the volume block inside
-// applyStaticFallbacks, but callable without a *ResponseModel. ---
-
-func TestResolveVolume_SnapshotWins(t *testing.T) {
-	staticVolume := 999.0
-	staticData := &dto.ReservoirData{Volume: &staticVolume}
-	curve := &mockCurveRepo{volume: 150}
-
-	got, ok := resolveVolume(context.Background(), newTestLogger(), 42, 200, 100, staticData, curve, volumeSourceStatic)
-
-	if !ok || got != 100 {
-		t.Errorf("want (100,true) when snapshot non-zero, got (%v,%v)", got, ok)
-	}
-	if len(curve.calls) != 0 {
-		t.Errorf("curve must not be queried when snapshot non-zero; got %+v", curve.calls)
-	}
-}
-
-func TestResolveVolume_Static_StaticUzBeatsCurve(t *testing.T) {
-	staticVolume := 999.0
-	staticData := &dto.ReservoirData{Volume: &staticVolume}
-	curve := &mockCurveRepo{volume: 150} // has an answer; must be ignored
-
-	got, ok := resolveVolume(context.Background(), newTestLogger(), 42, 200, 0, staticData, curve, volumeSourceStatic)
-
-	if !ok || got != staticVolume {
-		t.Errorf("want (%v,true) under static, got (%v,%v)", staticVolume, got, ok)
-	}
-}
-
-func TestResolveVolume_Static_CurveFallbackWhenStaticUzAbsent(t *testing.T) {
-	curve := &mockCurveRepo{volume: 150}
-
-	got, ok := resolveVolume(context.Background(), newTestLogger(), 42, 200, 0, nil, curve, volumeSourceStatic)
-
-	if !ok || got != 150 {
-		t.Errorf("want (150,true) curve fallback, got (%v,%v)", got, ok)
-	}
-}
-
-func TestResolveVolume_LevelVolume_CurveWins(t *testing.T) {
-	staticVolume := 999.0
-	staticData := &dto.ReservoirData{Volume: &staticVolume}
-	curve := &mockCurveRepo{volume: 150}
-
-	got, ok := resolveVolume(context.Background(), newTestLogger(), 42, 200, 0, staticData, curve, volumeSourceLevelVolume)
-
-	if !ok || got != 150 {
-		t.Errorf("want (150,true) under level_volume, got (%v,%v)", got, ok)
-	}
-}
-
-func TestResolveVolume_LevelVolume_StaticUzFallbackWhenCurveMissing(t *testing.T) {
-	staticVolume := 999.0
-	staticData := &dto.ReservoirData{Volume: &staticVolume}
-	curve := &mockCurveRepo{err: storage.ErrLevelVolumeNotConfigured}
-
-	got, ok := resolveVolume(context.Background(), newTestLogger(), 42, 200, 0, staticData, curve, volumeSourceLevelVolume)
-
-	if !ok || got != staticVolume {
-		t.Errorf("want (%v,true) static.uz fallback, got (%v,%v)", staticVolume, got, ok)
-	}
-}
-
-func TestResolveVolume_StaysZeroWhenAllSourcesEmpty(t *testing.T) {
-	curve := &mockCurveRepo{err: storage.ErrLevelVolumeNotConfigured}
-
-	got, ok := resolveVolume(context.Background(), newTestLogger(), 42, 200, 0, nil, curve, volumeSourceStatic)
-
-	if ok || got != 0 {
-		t.Errorf("want (0,false) when no source, got (%v,%v)", got, ok)
-	}
-}
-
-func TestResolveVolume_UnknownSourceTreatedAsStatic(t *testing.T) {
-	staticVolume := 999.0
-	staticData := &dto.ReservoirData{Volume: &staticVolume}
-	curve := &mockCurveRepo{volume: 150}
-
-	got, ok := resolveVolume(context.Background(), newTestLogger(), 42, 200, 0, staticData, curve, "bogus")
-
-	if !ok || got != staticVolume {
-		t.Errorf("want (%v,true) unknown source→static, got (%v,%v)", staticVolume, got, ok)
-	}
 }
 
 // SNAPSHOT WINS — common precondition for BOTH strategies.
