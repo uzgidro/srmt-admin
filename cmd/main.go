@@ -11,6 +11,7 @@ import (
 	"time"
 
 	startupadmin "srmt-admin/internal/lib/admin/startup-admin"
+	startupsystemuser "srmt-admin/internal/lib/admin/startup-system-user"
 	"srmt-admin/internal/lib/logger/sl"
 	"srmt-admin/internal/lib/service/excel/templates"
 )
@@ -48,6 +49,14 @@ func main() {
 	// Ensure admin user exists
 	if err := startupadmin.EnsureAdminExists(context.Background(), log, app.PgRepo); err != nil {
 		log.Error("failed to ensure admin exists", "error", err)
+		os.Exit(1)
+	}
+
+	// Ensure the system user exists — it owns rows written by background jobs
+	// (e.g. reservoir autofill) so their created_by/updated_by point at a real
+	// users row and are distinguishable from operator input.
+	if _, err := startupsystemuser.EnsureSystemUser(context.Background(), log, app.PgRepo); err != nil {
+		log.Error("failed to ensure system user exists", "error", err)
 		os.Exit(1)
 	}
 
