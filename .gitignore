@@ -1,12 +1,14 @@
 .idea
 build
 nul
+_nul
 wire_gen.go
 *.exe
 
 /.claude
 /.vscode
 /.worktrees
+/.serena
 /prime
 
 # Config files (contain secrets)

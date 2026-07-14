@@ -12,6 +12,7 @@ import (
 	"srmt-admin/internal/lib/logger/sl"
 	reservoirsummary "srmt-admin/internal/lib/model/reservoir-summary"
 	"srmt-admin/internal/lib/service/auth"
+	"srmt-admin/internal/lib/service/reservoir/volume"
 
 	"github.com/go-chi/chi/v5/middleware"
 	"github.com/go-chi/render"
@@ -26,7 +27,7 @@ import (
 type reservoirSummaryGetter interface {
 	GetReservoirSummary(ctx context.Context, date string) ([]*reservoirsummary.ResponseModel, error)
 	GetAllReservoirSummaryConfigs(ctx context.Context) ([]reservoirsummary.ReservoirSummaryConfig, error)
-	volumeByLevelByOrg
+	volume.ByLevelByOrg
 }
 
 type staticDataFetcher interface {

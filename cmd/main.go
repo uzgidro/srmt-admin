@@ -11,6 +11,7 @@ import (
 	"time"
 
 	startupadmin "srmt-admin/internal/lib/admin/startup-admin"
+	startupsystemuser "srmt-admin/internal/lib/admin/startup-system-user"
 	"srmt-admin/internal/lib/logger/sl"
 	"srmt-admin/internal/lib/service/excel/templates"
 )
@@ -51,11 +52,26 @@ func main() {
 		os.Exit(1)
 	}
 
+	// Ensure the system user exists — it owns rows written by background jobs
+	// (e.g. reservoir autofill) so their created_by/updated_by point at a real
+	// users row and are distinguishable from operator input.
+	if _, err := startupsystemuser.EnsureSystemUser(context.Background(), log, app.PgRepo); err != nil {
+		log.Error("failed to ensure system user exists", "error", err)
+		os.Exit(1)
+	}
+
 	// Start day rotation scheduler
 	rotationCtx, rotationCancel := context.WithCancel(context.Background())
 	defer rotationCancel()
 	if app.DayRotationService != nil {
 		go app.DayRotationService.StartScheduler(rotationCtx)
+	}
+
+	// Start reservoir autofill scheduler — fills empty reservoir_data cells
+	// from static.uz daily, so days an operator forgot to save still land in
+	// the DB. Shares the rotation context so it stops on shutdown too.
+	if app.ReservoirAutofillService != nil {
+		go app.ReservoirAutofillService.StartScheduler(rotationCtx)
 	}
 
 	// Start HTTP server with graceful shutdown
