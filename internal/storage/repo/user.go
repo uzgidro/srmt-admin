@@ -126,7 +126,11 @@ func (r *Repo) GetUserByLogin(ctx context.Context, login string) (*user.Model, s
 	u, err := scanUserRow(row, &passHash)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			return nil, "", storage.ErrNotFound
+			// Callers (sign-in, ensureAdminExists, ensureSystemUser) all match on
+			// ErrUserNotFound, not the generic ErrNotFound — return the specific one
+			// so startup hooks create the missing user instead of treating it as a
+			// hard error and exiting.
+			return nil, "", storage.ErrUserNotFound
 		}
 		return nil, "", fmt.Errorf("%s: failed to scan user: %w", op, err)
 	}
