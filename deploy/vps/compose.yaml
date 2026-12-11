@@ -21,14 +21,14 @@ services:
     networks: [internal]
 
   neptun:
-    image: suxa/neptun:1daa98cd
+    image: suxa/neptun:47af9884
     restart: unless-stopped
     depends_on:
       - srmt-admin
     networks: [internal]
 
   srmt-admin:
-    image: suxa/srmt-prime:5948542b
+    image: suxa/srmt-prime:79a498e2
     restart: unless-stopped
     environment:
       CONFIG_PATH: /app/config/prod.yaml
