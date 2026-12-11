@@ -12,7 +12,8 @@ if [ ! -f .env ]; then
 		for name in POSTGRES_PASSWORD MONGO_PASSWORD MINIO_PASSWORD JWT_SECRET CALLBACK_API_KEY MODSNOW_TOKEN ASUTP_TOKEN; do
 			echo "$name=$(openssl rand -hex 24)"
 		done
-		echo "WEATHER_API_KEY="
+		# The backend refuses an empty key; replace with a real OpenWeather key to enable weather.
+		echo "WEATHER_API_KEY=disabled"
 	} > .env
 	echo ".env created"
 fi

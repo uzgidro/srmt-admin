@@ -89,11 +89,13 @@ services:
     networks: [internal]
 
   # Official minio/minio images are no longer published; pgsty/minio is a community
-  # build of the upstream source.
+  # build of the upstream source. Its entrypoint script needs an x86-64-v2 CPU,
+  # the static minio binary does not.
   minio:
     image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z
     restart: unless-stopped
-    command: server /data
+    entrypoint: ["minio"]
+    command: ["server", "/data"]
     environment:
       MINIO_ROOT_USER: minioadmin
       MINIO_ROOT_PASSWORD: ${MINIO_PASSWORD:?}
