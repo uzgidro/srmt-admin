@@ -110,7 +110,7 @@ func (r *Repo) ListImageURLs(ctx context.Context, bucketName string) ([]ImageURL
 		// Append the structured object to the result slice.
 		result = append(result, ImageURL{
 			Name: obj.name,
-			URL:  presignedURL.String(),
+			URL:  toProxyPath(presignedURL).String(),
 		})
 	}
 
@@ -137,7 +137,7 @@ func (r *Repo) GetPresignedURL(ctx context.Context, objectName string, expires t
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", op, err)
 	}
-	return presignedURL, nil
+	return toProxyPath(presignedURL), nil
 }
 
 // DeleteFile удаляет файл из бакета.
@@ -149,4 +149,20 @@ func (r *Repo) DeleteFile(ctx context.Context, objectName string) error {
 		return fmt.Errorf("%s: %w", op, err)
 	}
 	return nil
+}
+
+const proxyPrefix = "/files"
+
+// toProxyPath превращает адрес MinIO в относительный путь за reverse proxy,
+// сохраняя исходное percent-кодирование: подпись считается по закодированному пути.
+func toProxyPath(u *url.URL) *url.URL {
+	proxied := *u
+	proxied.Scheme = ""
+	proxied.Host = ""
+	proxied.User = nil
+	proxied.Path = proxyPrefix + u.Path
+	if u.RawPath != "" {
+		proxied.RawPath = proxyPrefix + u.RawPath
+	}
+	return &proxied
 }
