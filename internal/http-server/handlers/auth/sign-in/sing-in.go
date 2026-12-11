@@ -75,8 +75,9 @@ func New(log *slog.Logger, userGetter UserGetter, tokenCreator TokenCreator) htt
 		// get user
 		u, pass, err := userGetter.GetUserByLogin(r.Context(), req.Name)
 		if err != nil {
-			if errors.Is(err, storage.ErrUserNotFound) {
+			if errors.Is(err, storage.ErrNotFound) {
 				log.Warn("user not found", slog.String("name", req.Name))
+				render.Status(r, http.StatusBadRequest)
 				render.JSON(w, r, resp.BadRequest("invalid credentials"))
 				return
 			}
