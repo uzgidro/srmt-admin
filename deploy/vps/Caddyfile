@@ -1,0 +1,11 @@
+# SITE_ADDRESS=:80 serves plain HTTP by IP; a domain name (e.g. tablet.example.uz)
+# makes Caddy obtain a TLS certificate automatically.
+{$SITE_ADDRESS} {
+	encode gzip
+	request_body {
+		max_size 50MB
+	}
+	reverse_proxy neptun:8080 {
+		header_up X-Forwarded-Proto {scheme}
+	}
+}

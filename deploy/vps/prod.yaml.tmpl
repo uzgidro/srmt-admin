@@ -1,0 +1,63 @@
+# Rendered by init.sh into config/prod.yaml; ${VARS} come from .env.
+env: "prod"
+
+storage_path: "postgresql://srmt_user:${POSTGRES_PASSWORD}@postgres:5432/srmt?sslmode=disable"
+migrations_path: "file://./migrations/postgres"
+
+timezone: 'Asia/Tashkent'
+
+mongo:
+  host: 'mongodb'
+  port: '27017'
+  username: 'admin'
+  password: '${MONGO_PASSWORD}'
+  auth_source: 'admin'
+
+# Must match the Host header neptun's nginx sends to MinIO (/files/): the presigned
+# signature covers it.
+minio:
+  endpoint: "minio:9000"
+  access_key: "minioadmin"
+  secret_key: "${MINIO_PASSWORD}"
+  use_ssl: false
+
+bucket: 'prime'
+
+redis:
+  host: 'redis'
+  port: '6379'
+  db: 0
+
+http_server:
+  address: "0.0.0.0:9010"
+  timeout: 30s
+  idle_timeout: 60s
+  allowed_origins: []
+
+jwt:
+  secret: "${JWT_SECRET}"
+  access_timeout: 15m
+  refresh_timeout: 168h
+
+callback_api_key: '${CALLBACK_API_KEY}'
+modsnow_token: '${MODSNOW_TOKEN}'
+
+asutp:
+  token: '${ASUTP_TOKEN}'
+  ttl_seconds: 300
+
+# Parsers are not deployed yet: features that call them fail, the app still starts.
+upload:
+  archive: 'http://srmt-parser:19789/parse-archive'
+  stock: 'http://srmt-parser:19789/parse-stock'
+  modsnow: 'http://srmt-parser:19789/parse-modsnow'
+prime_parser:
+  url: 'http://prime-parser:8000'
+lex_parser:
+  base_url: 'http://lex-parser:8000'
+news_retriever:
+  base_url: 'http://news-retriever:8000'
+
+weather:
+  base_url: "https://api.openweathermap.org/data/2.5"
+  api_key: "${WEATHER_API_KEY}"
