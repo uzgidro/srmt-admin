@@ -45,7 +45,7 @@ func EnsureSystemUser(ctx context.Context, log *slog.Logger, creator SystemUserC
 	if err == nil {
 		return u.ID, nil
 	}
-	if !errors.Is(err, storage.ErrUserNotFound) {
+	if !errors.Is(err, storage.ErrNotFound) {
 		return 0, fmt.Errorf("%s: lookup system user: %w", op, err)
 	}
 

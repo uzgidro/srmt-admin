@@ -53,7 +53,7 @@ func EnsureAdminExists(ctx context.Context, log *slog.Logger, creator AdminCreat
 	// --- 2. Проверяем Пользователя ---
 	u, _, err := creator.GetUserByLogin(ctx, defaultAdminName)
 	if err != nil {
-		if errors.Is(err, storage.ErrUserNotFound) { // (Или storage.ErrNotFound)
+		if errors.Is(err, storage.ErrNotFound) {
 			log.Info("admin user not found, creating it")
 
 			// --- (ИСПРАВЛЕНИЕ) ---

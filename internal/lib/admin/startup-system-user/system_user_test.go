@@ -54,7 +54,7 @@ func (m *mockSystemUserCreator) AddUser(_ context.Context, _ string, _ []byte, _
 
 // Creates the user when GetUserByLogin reports "not found", and returns its id.
 func TestEnsureSystemUser_CreatesWhenMissing(t *testing.T) {
-	m := &mockSystemUserCreator{getErr: storage.ErrUserNotFound, newUserID: 42}
+	m := &mockSystemUserCreator{getErr: storage.ErrNotFound, newUserID: 42}
 
 	id, err := EnsureSystemUser(context.Background(), newTestLogger(), m)
 	if err != nil {
